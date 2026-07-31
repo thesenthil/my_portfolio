@@ -19,7 +19,7 @@
   - Fully responsive (mobile, tablet, desktop)
 
 ## URLs
-- **Production**: (added after deployment)
+- **Production**: https://senthil-portfolio.pages.dev
 - **Local dev**: http://localhost:3000
 
 ## Tech Stack
