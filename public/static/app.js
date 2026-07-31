@@ -393,7 +393,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  form?.addEventListener('submit', (e) => {
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const fields = ['name', 'email', 'subject', 'message'];
@@ -414,35 +414,52 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // No backend wired up yet — simulate sending & guide the user to email directly.
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
     }
 
-    setTimeout(() => {
-      const name = document.getElementById('name').value.trim();
-      const email = document.getElementById('email').value.trim();
-      const subject = document.getElementById('subject').value.trim();
-      const message = document.getElementById('message').value.trim();
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const subject = document.getElementById('subject').value.trim();
+    const message = document.getElementById('message').value.trim();
 
-      const mailBody = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
-      const mailSubject = encodeURIComponent(subject);
-      const mailtoLink = `mailto:thesenthil0114@gmail.com?subject=${mailSubject}&body=${mailBody}`;
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ name, email, subject, message })
+      });
 
-      if (statusEl) {
-        statusEl.className = 'form-status success';
-        statusEl.innerHTML = '<i class="fas fa-check-circle"></i> Opening your email client to send this message...';
+      const data = await res.json();
+
+      if (data.success) {
+        if (statusEl) {
+          statusEl.className = 'form-status success';
+          statusEl.innerHTML = `<i class="fas fa-check-circle"></i> ${data.message || 'Thank you! Your message has been delivered to my inbox.'}`;
+        }
+        form.reset();
+        if (charCountEl) charCountEl.textContent = '0';
+      } else {
+        if (statusEl) {
+          statusEl.className = 'form-status error';
+          statusEl.innerHTML = `<i class="fas fa-circle-exclamation"></i> ${data.error || 'Failed to send message.'}`;
+        }
       }
-
-      window.location.href = mailtoLink;
-
+    } catch (err) {
+      console.error('Submission error:', err);
+      if (statusEl) {
+        statusEl.className = 'form-status error';
+        statusEl.innerHTML = '<i class="fas fa-circle-exclamation"></i> Network error: Could not reach backend server.';
+      }
+    } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
       }
-      form.reset();
-      if (charCountEl) charCountEl.textContent = '0';
-    }, 700);
+    }
   });
 });

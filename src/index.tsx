@@ -9,6 +9,47 @@ app.get('/Senthil_Resume.pdf', serveStatic({ path: './public/Senthil_Resume.pdf'
 
 app.use(renderer)
 
+app.post('/api/contact', async (c) => {
+  try {
+    const body = await c.req.json()
+    const { name, email, subject, message } = body
+
+    if (!name || !email || !subject || !message) {
+      return c.json({ success: false, error: 'All fields are required.' }, 400)
+    }
+
+    const formspreeId = (c.env && (c.env as any).FORMSPREE_ID) || 'xvzenjwb'
+    const endpoint = `https://formspree.io/f/${formspreeId}`
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({
+        name,
+        email,
+        subject,
+        message
+      })
+    })
+
+    if (res.ok) {
+      return c.json({ success: true, message: 'Thank you! Your message has been delivered directly to my email.' })
+    } else {
+      const data = (await res.json().catch(() => ({}))) as any
+      const errorMessage = data.errors 
+        ? data.errors.map((e: any) => e.message || e.code || 'Form field validation failed').join(', ') 
+        : (data.error || 'Failed to deliver message via Formspree.')
+      return c.json({ success: false, error: errorMessage }, 500)
+    }
+  } catch (err: any) {
+    console.error('Contact API error:', err)
+    return c.json({ success: false, error: 'An unexpected server error occurred.' }, 500)
+  }
+})
+
 app.get('/', (c) => {
   return c.render(
     <>

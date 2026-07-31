@@ -12,7 +12,7 @@
   - 9 project cards linking to GitHub repos
   - Experience timeline (internships)
   - Achievements & certifications list
-  - Contact section with validated form (client-side) + direct email/phone/social links
+  - Contact section with full-stack email backend integration (Hono API + Formspree) + direct links
   - Dark/Light mode toggle (persisted via localStorage)
   - 4-color accent theme switcher (click the "S." logo)
   - Smooth scrolling, scroll-reveal animations, custom cursor & magnetic buttons, 3D tilt cards on desktop
@@ -50,14 +50,13 @@ webapp/
 All content (bio, education, skills, projects, experience, achievements, contact links) was sourced directly from the user's resume (`my resume.pdf`) and personal "about me" notes — no placeholder/fabricated content.
 
 ## Contact Form Behavior
-The form performs full client-side validation (required fields, email format, minimum lengths, live character counter for the message field, inline error messages). On successful validation it opens the visitor's default email client via a `mailto:` link pre-filled with their message (no backend/email API is wired up — there's no server-side email delivery yet). If you want real form-to-inbox delivery without opening the visitor's mail client, that would need a Cloudflare Worker route + a third-party email API (e.g. Resend/SendGrid) with a securely stored API key — let me know if you'd like that added.
+The form performs full client-side and server-side validation (required fields, email format, minimum lengths, live character counter for the message field, and inline error messages). On successful validation, the frontend sends an asynchronous `fetch()` request to the Hono backend route (`/api/contact` in `index.tsx`), which securely relays the submission to Formspree. Messages are delivered instantly to Senthil's Gmail inbox without navigating away or launching an external mail app.
 
 ## Not Yet Implemented
-- Backend email delivery for the contact form (currently mailto: fallback only)
 - Project screenshots/images on project cards (currently text + tag based, per the original design)
 - Blog / additional content pages
 
 ## Deployment
 - **Platform**: Cloudflare Pages
 - **Status**: See deployment step in project history
-- **Last Updated**: 2026-07-25
+- **Last Updated**: 2026-07-31
