@@ -425,28 +425,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const message = document.getElementById('message').value.trim();
 
     try {
-      const res = await fetch('/api/contact', {
+      const res = await fetch('https://formspree.io/f/xvzenjwb', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded',
           'Accept': 'application/json'
         },
-        body: JSON.stringify({ name, email, subject, message })
+        body: new URLSearchParams({ name, email, subject, message }).toString()
       });
 
-      const data = await res.json();
-
-      if (data.success) {
+      if (res.ok) {
         if (statusEl) {
           statusEl.className = 'form-status success';
-          statusEl.innerHTML = `<i class="fas fa-check-circle"></i> ${data.message || 'Thank you! Your message has been delivered to my inbox.'}`;
+          statusEl.innerHTML = '<i class="fas fa-check-circle"></i> Thank you! Your message has been delivered directly to my email.';
         }
         form.reset();
         if (charCountEl) charCountEl.textContent = '0';
       } else {
+        const data = await res.json().catch(() => ({}));
+        const errText = data.errors ? data.errors.map(e => e.message).join(', ') : 'Failed to send message.';
         if (statusEl) {
           statusEl.className = 'form-status error';
-          statusEl.innerHTML = `<i class="fas fa-circle-exclamation"></i> ${data.error || 'Failed to send message.'}`;
+          statusEl.innerHTML = `<i class="fas fa-circle-exclamation"></i> ${errText}`;
         }
       }
     } catch (err) {

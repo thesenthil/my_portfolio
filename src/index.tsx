@@ -18,21 +18,17 @@ app.post('/api/contact', async (c) => {
       return c.json({ success: false, error: 'All fields are required.' }, 400)
     }
 
-    const formspreeId = (c.env && (c.env as any).FORMSPREE_ID) || 'xvzenjwb'
-    const endpoint = `https://formspree.io/f/${formspreeId}`
+    const endpoint = 'https://formspree.io/f/xvzenjwb'
+    const bodyString = `name=${encodeURIComponent(String(name))}&email=${encodeURIComponent(String(email))}&subject=${encodeURIComponent(String(subject))}&message=${encodeURIComponent(String(message))}`
 
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Accept': 'application/json',
+        'Origin': 'https://senthil-portfolio.pages.dev'
       },
-      body: JSON.stringify({
-        name,
-        email,
-        subject,
-        message
-      })
+      body: bodyString
     })
 
     if (res.ok) {
@@ -46,7 +42,8 @@ app.post('/api/contact', async (c) => {
     }
   } catch (err: any) {
     console.error('Contact API error:', err)
-    return c.json({ success: false, error: 'An unexpected server error occurred.' }, 500)
+    const errText = err instanceof Error ? err.message : String(err)
+    return c.json({ success: false, error: `Worker exception: ${errText}` }, 500)
   }
 })
 
